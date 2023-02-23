@@ -9,7 +9,7 @@ kubectl get deploy
 kubectl describe deploy frontend-deployment
 
 ## Fix 
-'''yaml
+```yaml
 ---
 apiVersion: apps/v1
 kind: deployment
@@ -32,7 +32,7 @@ spec:
         - sh
         - "-c"
         - echo Hello Kubernetes! && sleep 3600
-'''
+```
 
 The value for kind is incorrect. It should be Deployment with a capital D.
 
