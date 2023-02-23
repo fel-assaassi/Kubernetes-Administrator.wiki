@@ -9,14 +9,17 @@ kubectl describe pod new-replica-set
 # Delete a specific pod
 kubectl delete pod podname
 
-# Find the version to use in resource files (yaml)
-kubectl explain replicaset | grep VERSION
+# Find the version to use in resource files for rs (yaml)
+kubectl explain replicaset
 
 # Create a resource with a yaml file
-kubectl create -f /root/replicaset-definition-1.yaml
+kubectl create -f yaml_file
+OR
+kubectl apply -d yaml_file
 
 # Correct the yaml file
 ```yaml
+{
 apiVersion: apps/v1
 kind: ReplicaSet
 metadata:
@@ -54,3 +57,23 @@ spec:
       containers:
       - name: nginx
         image: nginx
+}
+```
+
+## Delete ReplicaSets
+
+kubectl delete pods rs1 rs2 rs3 rs4 ( for many)
+
+kubectl delete replicaset <replicaset-name>
+Or
+kubectl delete -f <file-name>.yaml
+
+## To change an image in rs
+kubectl edit rs rs_name.
+In containers, edit the name of image.
+Delete all the pods ( If it's always Failed )
+
+## Scale rs to 5 PODs
+kubectl scale rs new-replica-set --replicas=5
+or kubectl edit replicaset & change it manually
+
