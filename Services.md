@@ -5,7 +5,7 @@ kubectl get services
 Cluster IP
 
 # The targetPort configured on the kubernetes service
-kubectl describe service & check TargetPort = 6443
+kubectl describe service & check TargetPort
 
 #  Endpoints are attached on the kubernetes service
 kubectl describe service & check endpoints
