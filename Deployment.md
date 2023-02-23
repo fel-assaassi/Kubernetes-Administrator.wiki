@@ -3,6 +3,39 @@ kubectl get deployment
 
 OR
 
+kubectl get deploy
+
+## Check the image used to create the pods in a deployment
+kubectl describe deploy frontend-deployment
+
+## Fix 
+'''yaml
+---
+apiVersion: apps/v1
+kind: deployment
+metadata:
+  name: deployment-1
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      name: busybox-pod
+  template:
+    metadata:
+      labels:
+        name: busybox-pod
+    spec:
+      containers:
+      - name: busybox-container
+        image: busybox888
+        command:
+        - sh
+        - "-c"
+        - echo Hello Kubernetes! && sleep 3600
+'''
+
+The value for kind is incorrect. It should be Deployment with a capital D.
+
 ## Create a deployment
 kubectl create deployment --image=nginx nginx
 
@@ -19,3 +52,5 @@ OR
 
 ## In k8s version 1.19+, we can specify the --replicas option to create a deployment with 4 replicas.
 kubectl create deployment --image=nginx nginx --replicas=4 --dry-run=client -o yaml > nginx-deployment.yaml
+
+
