@@ -1,23 +1,23 @@
 # **Kubernetes-Administrator wiki! :)**
 
-# Get replicasets
+## Get replicasets
 kubectl get rs
 
-# Describe a pod
+## Describe a pod
 kubectl describe pod new-replica-set
 
-# Delete a specific pod
+## Delete a specific pod
 kubectl delete pod podname
 
-# Find the version to use in resource files for rs (yaml)
+## Find the version to use in resource files for rs (yaml)
 kubectl explain replicaset
 
-# Create a resource with a yaml file
+## Create a resource with a yaml file
 kubectl create -f yaml_file
 OR
 kubectl apply -d yaml_file
 
-# Correct the yaml file
+## Correct the yaml file
 ```yaml
 {
 apiVersion: apps/v1
