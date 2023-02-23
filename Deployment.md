@@ -36,6 +36,11 @@ spec:
 
 The value for kind is incorrect. It should be Deployment with a capital D.
 
+## Create a deployment based on yaml file
+kubectl create deployment httpd-frontend --image=httpd:2.d-alpine --replicas=3
+
+kubectl get deploy
+
 ## Create a deployment
 kubectl create deployment --image=nginx nginx
 
@@ -52,5 +57,6 @@ OR
 
 ## In k8s version 1.19+, we can specify the --replicas option to create a deployment with 4 replicas.
 kubectl create deployment --image=nginx nginx --replicas=4 --dry-run=client -o yaml > nginx-deployment.yaml
+
 
 
