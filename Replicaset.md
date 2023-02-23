@@ -68,15 +68,14 @@ kubectl delete replicaset <replicaset-name>
 Or
 kubectl delete -f <file-name>.yaml
 
-## To change an image in rs
+## To change an image in replicaset
 kubectl edit rs rs_name.
 In containers, edit the name of image.
 Delete all the pods ( If it's always Failed )
 
-## Scale rs to 5 PODs
+## Scale replicaset to 5 PODs
 kubectl scale rs new-replica-set --replicas=5
 or kubectl edit replicaset & change it manually
-
 
 ## To see all the created objects at once
 kubectl get all
