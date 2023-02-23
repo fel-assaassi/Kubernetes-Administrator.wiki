@@ -1,3 +1,7 @@
+## Get deployment
+kubectl get deployment
+
+OR
 
 ## Create a deployment
 kubectl create deployment --image=nginx nginx
