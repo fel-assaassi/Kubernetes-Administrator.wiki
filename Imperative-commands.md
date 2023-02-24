@@ -11,3 +11,6 @@ kubectl create -f redis-pod.yaml
 
 OR 
 
+kubectl run redis -l tier=db --image=redis:alpine
+
+
