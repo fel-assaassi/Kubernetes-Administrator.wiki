@@ -1,19 +1,21 @@
 ## Namespaces in the system
-kubectl get namespaces
+`kubectl get namespaces`
 
 Or kubectl get ns
 
 ## How many pods exist in the research namespace?
-kubectl get pods --namespace=research
+`kubectl get pods --namespace=research`
 
 ## Create a pod in a namespace
-kubectl run redis --image=redis --namespace=finance or -n=finance
+`kubectl run redis --image=redis --namespace=finance or -n=finance`
 
+## Create a namespace called dev-ns
+`kubectl create namespace dev-ns`
 
 ## Which namespace has the blue pod in it?
-kubectl get pods --all-namespaces | grep blue
+`kubectl get pods --all-namespaces | grep blue`
 OR
-kubectl get pods -A
+`kubectl get pods -A`
 
 ## What DNS name should the Blue application use to access the database db-service in its own namespace - marketing?
 You can try it in the web application UI. Use port 6379.
@@ -24,7 +26,7 @@ db-service
 
 OR 
 
-kubectl get svc -n=marketing
+`kubectl get svc -n=marketing`
 ## What DNS name should the Blue application use to access the database db-service in the dev namespace?
 
 db-service.dev.svc.cluster.local
@@ -38,16 +40,16 @@ This will not create the resource, instead, tell you whether the resource can be
 
 ### Generate a resource definition file quickly that you can then modify and create resources as required, instead of creating the files from scratch.
 ### Create an NGINX Pod
-kubectl run nginx --image=nginx
+`kubectl run nginx --image=nginx`
 
 ### Generate POD Manifest YAML file (-o yaml). Don't create it(--dry-run)
-kubectl run nginx --image=nginx --dry-run=client -o yaml
+`kubectl run nginx --image=nginx --dry-run=client -o yaml`
 
 ### Create a deployment
-kubectl create deployment --image=nginx nginx
+`kubectl create deployment --image=nginx nginx`
 
 ### Generate Deployment YAML file (-o yaml). Don't create it(--dry-run)
-kubectl create deployment --image=nginx nginx --dry-run=client -o yaml
+`kubectl create deployment --image=nginx nginx --dry-run=client -o yaml`
 
 ### Generate Deployment with 4 Replicas
 kubectl create deployment nginx --image=nginx --replicas=4
