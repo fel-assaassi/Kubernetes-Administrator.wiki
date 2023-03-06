@@ -36,7 +36,7 @@ spec:
 
 ## Identify the POD which is part of the prod environment, the finance BU and of frontend tier?
 kubectl get pods-l env=prod,bu=finance,tier=frontend
-kubectl get all --selector env=prod,bu=finance,tier=frontend
+kubectl get all --selector env=prod,bu=finance,tier=frontend (no spaces between ,)
 
 ## A ReplicaSet definition file is given replicaset-definition-1.yaml. Try to create the replicaset. There is an issue with the file. Try to fix it.
 ```
