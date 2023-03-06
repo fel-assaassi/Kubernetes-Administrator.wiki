@@ -58,3 +58,5 @@ spec:
        - name: nginx
          image: nginx
 ```
+ 
+# Taints and Tolerations
