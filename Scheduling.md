@@ -60,3 +60,40 @@ spec:
 ```
  
 # Taints and Tolerations
+`kubectl describe node node01 | grep taint`
+
+
+## Create a taint on node01 with key of spray, value of mortein and effect of NoSchedule
+`kubectl taint node node01 spray=mortein:NoSchedule`
+
+## Create a new pod with the nginx image and pod name as mosquito.
+`kubectl run mosquito --image=nginx`
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: mosquito
+spec:
+  containers:
+  - image: nginx
+    name: mosquito
+```
+
+## Create another pod named bee with the nginx image, which has a toleration set to the taint mortein.
+```
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bee
+spec:
+  containers:
+  - image: nginx
+    name: bee
+  tolerations:
+  - key: spray
+    value: mortein
+    effect: NoSchedule
+    operator: Equal
+```
