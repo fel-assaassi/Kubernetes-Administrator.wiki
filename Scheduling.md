@@ -1,3 +1,8 @@
+it is the Kubernetes scheduler that decides which node a pod goes to. The scheduler takes into consideration the amount of resources required by a pod and those available on the nodes.
+
+If there is no sufficient resources available on any of the nodes, Kubernetes holds back scheduling the pod.
+You will see the pod in a pending state. If you look at the events, you will see the reason, insufficient CPU.
+
 ## To see the schedulers
 `kubectl get pods --namespace kube-system`
 
@@ -284,4 +289,102 @@ spec:
             - matchExpressions:
               - key: node-role.kubernetes.io/control-plane
                 operator: Exists
+```
+
+# Node Affinity vs Taints and Tolerations
+
+We apply a taint to the nodes marking them with their colors, blue, red and green, and we then set a toleration on the pods to tolerate the respective colors. However, taints and tolerations does not guarantee that the pods will only prefer these nodes.
+
+With node affinity, we first label the nodes with their respective colors, blue, red, and green. We then set node selectors on the pods to tie the pods to the nodes. However, that does not guarantee that other pods are not placed on these nodes. In this case, there is a chance that one of the other pods may end up on our nodes.
+
+As such, a combination of taints, and tolerations, and node affinity rules can be used together to completely dedicate nodes for specific pods.
+
+We first use taints and tolerations to prevent other pods from being placed on our nodes, and then we use node affinity to prevent our pods from being placed on their nodes.
+
+# Resource Requests
+By default, Kubernetes assumes that a pod or a container within a pod requires 0.5 CPU and 256 mebibyte of memory.
+This is known as the resource request for a container.
+
+Now, if you know that your application will need more than this, you can modify these values by specifying them in your pod or deployment definition files.
+
+0.5 = 500 m (milli); 0.1 = 100 m (**1m is the minimum value of CPU**)
+256 Mi, 1G (Gigabyte), 1Gi(Gibibyte)
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: simple-webapp-color
+  labels:
+    name: simple-webapp-color
+spec:
+ containers:
+ - name: simple-webapp-color
+   image: simple-webapp-color
+   ports:
+    - containerPort:  8080
+   resources:
+     requests:
+      memory: "1Gi"
+      cpu: "1"
+```
+
+**Note: Remember Requests and Limits for resources are set per container in the pod.**
+
+## Exceed Limits
+A container cannot use more CPU resources than its limit. In case of CPU, Kubernetes throttles the CPU so that it does not go beyond the specified limit.
+
+So if a pod tries to consume more memory than its limit constantly, the pod will be terminated.
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: simple-webapp-color
+  labels:
+    name: simple-webapp-color
+spec:
+ containers:
+ - name: simple-webapp-color
+   image: simple-webapp-color
+   ports:
+    - containerPort:  8080
+   resources:
+     requests:
+      memory: "1Gi"
+      cpu: "1"
+     limits:
+       memory: "2Gi"
+       cpu: "2"
+```
+
+## Default resource requitements and limits
+
+CPU default namespace
+```
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: cpu-limit-range
+spec:
+  limits:
+  - default:
+      cpu: 1
+    defaultRequest:
+      cpu: 0.5
+    type: Container
+```
+
+Memory default namespace
+
+```
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: mem-limit-range
+spec:
+  limits:
+  - default:
+      memory: 512Mi
+    defaultRequest:
+      memory: 256Mi
+    type: Container
 ```
