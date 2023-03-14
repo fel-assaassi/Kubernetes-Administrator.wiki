@@ -177,3 +177,22 @@ Pods will continue to run and any changes in node affinity will not impact them 
 * Planned
 > * requiredDuringScheduling**Required**DuringExecution
 > * preferredDuringScheduling**Required**DuringExecution
+
+
+## How many Labels exist on node node01?
+`kubectl describe nodes node01`
+
+## Apply a label color=blue to node node01
+```
+labels:
+    beta.kubernetes.io/arch: amd64
+    beta.kubernetes.io/os: linux
+    kubernetes.io/arch: amd64
+    kubernetes.io/hostname: node01
+    kubernetes.io/os: linux
+    color: blue
+```
+
+OR
+
+`kubectl label node node01 color=blue`
