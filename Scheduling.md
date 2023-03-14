@@ -108,4 +108,72 @@ spec:
 
 `kubectl get pods`
 
-## 
+## Get node information of a pod
+`kubectl get pods -o wide`
+
+## Remove a taint of node
+`kubectl taint node controlplane node-role.kubernetes.io/master:NoSchedule-node/controlplane untainted`
+
+# Node Selectors
+
+To limit this pod to run on the larger node, we add a new property called node selector to the spec section and specify the size as large.
+
+## Label node
+`kubectl label nodes <node-name> <label-key>=<label-value>`
+
+`kubectl label nodes node-1 size=Large`
+
+## To create a pod definition
+```
+apiVersion: v1
+kind: Pod
+metadata:
+ name: myapp-pod
+spec:
+ containers:
+ - name: data-processor
+   image: data-processor
+ nodeSelector:
+  size: Large
+```
+
+# Node Affinity
+```
+apiVersion: v1
+kind: Pod
+metadata:
+ name: myapp-pod
+spec:
+ containers:
+ - name: data-processor
+   image: data-processor
+ affinity:
+   nodeAffinity:
+     requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+        - matchExpressions:
+          - key: size
+            operator: In (NotIn), (Exists = check if the label size exists on the nodes)
+            values: 
+            - Large
+            - Medium
+            - Small
+
+```
+
+## Node affinity Types
+
+But what if node affinity could not match a node with a given expression?
+
+* Available
+> * requiredDuringScheduling**Ignored**DuringExecution
+> * preferredDuringScheduling**Ignored**DuringExecution
+
+During scheduling is the state where a pod does not exist and is created for the first time.
+
+Say an administrator removed the lavel :
+Pods will continue to run and any changes in node affinity will not impact them once they are scheduled. 
+
+* Planned
+> * requiredDuringScheduling**Required**DuringExecution
+> * preferredDuringScheduling**Required**DuringExecution
