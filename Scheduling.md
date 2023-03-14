@@ -114,6 +114,14 @@ spec:
 ## Remove a taint of node
 `kubectl taint node controlplane node-role.kubernetes.io/master:NoSchedule-node/controlplane untainted`
 
+
+## Which nodes can the pods for the blue deployment be placed on?
+We need to check taints on both nodes
+
+`kubectl describe node node01 | grep Taints`
+
+No taint on both nodes
+
 # Node Selectors
 
 To limit this pod to run on the larger node, we add a new property called node selector to the spec section and specify the size as large.
@@ -196,3 +204,84 @@ labels:
 OR
 
 `kubectl label node node01 color=blue`
+
+## Set Node Affinity to the deployment to place the pods on node01 only.
+Edit the deployment blue file & add Node Affinity
+Search in documentation of kubernetes !!
+```
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      run: nginx
+  template:
+    metadata:
+      labels:
+        run: nginx
+    spec:
+      containers:
+      - image: nginx
+        imagePullPolicy: Always
+        name: nginx
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: color
+                operator: In
+                values:
+                - blue
+```
+
+## Which nodes are the pods placed on now
+Describe all pods :
+
+`kubectl describe pods | grep node`
+
+OR
+
+`kuebctl get pods -o wide`
+
+## Create a new deployment named red with the nginx image and 2 replicas, and ensure it gets placed on the controlplane node only.
+Use the label key - node-role.kubernetes.io/control-plane - which is already set on the controlplane node.
+
+`kubectl create deployment red --image=nginx --replicas=2 --dry-run=client -o yaml > red.yaml`
+
+`vi red.yaml`
+
+`kubectl create -f red.yaml`
+
+```
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: red
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      run: nginx
+  template:
+    metadata:
+      labels:
+        run: nginx
+    spec:
+      containers:
+      - image: nginx
+        imagePullPolicy: Always
+        name: nginx
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: Exists
+```
