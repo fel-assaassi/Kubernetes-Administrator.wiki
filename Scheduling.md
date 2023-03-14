@@ -81,6 +81,12 @@ spec:
 ```
 
 ## Create another pod named bee with the nginx image, which has a toleration set to the taint mortein.
+
+`kubectl run bee --image=nginx --dry-run=client -o yaml > bee.yaml`
+
+`cat bee.yaml`
+
+`vi bee.yaml`
 ```
 ---
 apiVersion: v1
@@ -97,3 +103,9 @@ spec:
     effect: NoSchedule
     operator: Equal
 ```
+
+`kubectl create -f bee.yaml`
+
+`kubectl get pods`
+
+## 
