@@ -388,3 +388,47 @@ spec:
       memory: 256Mi
     type: Container
 ```
+
+## A pod called rabbit is deployed. Identify the CPU requirements set on the Pod
+`kubectl describe pod rabbit` ( inspect requests )
+
+## OOMKilled status
+The status OOMKilled indicates that it is failing because the pod ran out of memory. Identify the memory limit set on the POD.
+
+## The elephant pod runs a process that consumes 15Mi of memory. Increase the limit of the elephant pod to 20Mi. 
+Delete and recreate the pod if required. Do not modify anything other than the required fields.
+
+`kubectl delete pods elephant`
+
+`kubectl create -f /tmp/kubectl-edit-2855823117.yaml`
+
+or
+
+`kubectl replace --force -f /tmp/kubectl-edit-2855823117.yaml`
+
+```    
+resources:
+      limits:
+        memory: 20Mi
+```   
+**Not this**
+```   
+spec:
+  containers:
+  - args:
+    - --vm
+    - "1"
+    - --vm-bytes
+    - 15M
+    - --vm-hang
+    - "1"
+```
+
+# Deamon Sets
+DaemonSets are like ReplicaSets, as in it helps you deploy multiple instances of pods. But it runs one copy of your pod on each node in your cluster.
+
+Whenever a new node is added to the cluster, a replica of the pod is automatically added to that node. And when a node is removed the pod is automatically removed.
+
+The DaemonSet ensures that one copy of the pod is always present in all nodes in the cluster.
+
+The kube-proxy component can be deployed as a DaemonSet in the cluster.
