@@ -432,3 +432,151 @@ Whenever a new node is added to the cluster, a replica of the pod is automatical
 The DaemonSet ensures that one copy of the pod is always present in all nodes in the cluster.
 
 The kube-proxy component can be deployed as a DaemonSet in the cluster.
+
+```
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: monitoring-daemon
+  labels:
+    app: nginx
+spec:
+  selector:
+    matchLabels:
+      app: monitoring-agent
+  template:
+    metadata:
+     labels:
+       app: monitoring-agent
+    spec:
+      containers:
+      - name: monitoring-agent
+        image: monitoring-agent
+```
+
+## To create a daemonset from a definition file
+`$ kubectl create -f daemon-set-definition.yaml`
+
+## To list daemonsets
+`kubectl get daemonsets`
+
+## For more details of the daemonsets
+`kubectl describe daemonsets monitoring-daemon`
+
+## How many DaemonSets are created in the cluster in all namespaces?
+`kubectl get daemonsets -A --no-headers | wc -l`
+
+## Which namespace is the kube-proxy Daemonset created in?
+`kubectl get daemonsets --all-namespaces` and look for namespace column.
+
+## On how many nodes are the pods scheduled by the DaemonSet kube-proxy?
+We can check with the previous command (DESIRED & CURRENT Number of nodes Scheduled)
+`kubectl describe daemonset kube-proxy --namespace=kube-system`
+
+## What is the image used by the POD deployed by the kube-flannel-ds DaemonSet?
+`kubectl describe daemonset kube-flannel-ds -n kube-flannel | grep Image` (with I MAJ)
+
+## Deploy a DaemonSet for FluentD Logging.
+Name: elasticsearch
+Namespace: kube-system
+Image: registry.k8s.io/fluentd-elasticsearch:1.20
+
+**There is not create deamonset command !!**
+
+`kubectl create deployment elasticsearch -n kube-system --image=registry.k8s.io/fluentd-elasticsearch:1.20 --dry-run=client -o yaml > fluentd.yaml`
+
+Remove replicas, change the kind of the definition file, and the status line, remove the line of strategy also
+
+# Static Pods
+The one thing that the kubelets knows to do is create pods. But we don't have an API server here to provide pod details. By now we know that to create a pod you need the details of the pod in a pod definition file.
+
+So these pods that are created by the kubelet on its own, without the intervention from the API server or rest of the Kubernetes cluster components, are known as **static pods**.
+
+The kubelet works at a pod level and can only understand pods, which is why it is able to create static pods this way.
+
+## View the static pods 
+`docker ps`
+
+(we don't need to kubectl command because we don't have API server, the kube control utility works with the kube API server)
+
+The kubelet can create both kinds of pods, the static pods and the ones from the API server at the same time.
+
+## How many static pods exist in this cluster in all namespaces? 
+look for those with -controlplane appended in the name
+`kubectl get pods -A | grep controlplane`
+
+## Which of the below components is NOT deployed as a static pod?
+Look for the pod from the list that does not end with -controlplane
+
+## On which nodes are the static pods created currently?
+`kubectl get pods -A -o wide | grep controlplane`
+
+## What is the path of the directory holding the static pod definition files?
+So one way to figure that out is to look at the the kubelet conf.
+
+`cat /var/lib/`
+
+`cat /var/lib/kubelet/config.yaml`
+
+Search StaticPodPath : /etc/kubernetes/manifests
+
+OR
+
+First idenity the kubelet config file:
+
+``ps -aux | grep /usr/bin/kubelet`` From the output we can see that the kubelet config file used is /var/lib/kubelet/config.yaml
+
+`grep -i staticpod /var/lib/kubelet/config.yaml`  the path configured is the /etc/kubernetes/manifests directory.
+
+## How many pod definition files are present in the manifests directory?
+`vi /etc/kubernetes/manifests` 4 files.
+
+## What is the docker image used to deploy the kube-api server as a static pod?
+Check the image defined in the /etc/kubernetes/manifests/kube-apiserver.yaml manifest file.
+
+`kubectl describe pods kube-apiserver-controlplane -n kube-system | grep image`
+
+OR 
+
+`ls /etc/kubernetes/`
+
+`ls /etc/kubernetes/manifests/`
+
+`cat /etc/kubernetes/manifests/kube-apiserver.yaml | grep image`
+
+## Create a static pod named static-busybox that uses the busybox image and the command sleep 1000
+`kubectl run static-busybox --image=busybox --dry-run=client -o yaml > static-busybox.yaml --command -- sleep 1000` ( Always --command at the end)
+
+`kubectl get pods --watch`
+
+`cp static-busybox.yaml /etc/kubernetes/manifests/`
+
+## Edit the image on the static pod to use busybox:1.28.4
+`ls /etc/kubernetes/manifests/`
+
+`vi /etc/kubernetes/manifests/static-busybox.yaml`
+
+OR
+
+`kubectl run --restart=Never --image=busybox:1.28.4 static-busybox --dry-run=client -o yaml --command -- sleep 1000 > /etc/kubernetes/manifests/static-busybox.yaml`
+
+## We just created a new static pod named static-greenbox. Find it and delete it.
+This question is a bit tricky. But if you use the knowledge you gained in the previous questions in this lab, you should be able to find the answer to it.
+
+If we use the delete command, it would be deleted and created again!! So we need to find the manifest file for te static pod and delete it.
+
+if you look at the name of, of the static pod you see that it's created on node zero one. So we've got to go, go to the node on node zero one and delete it from there.
+
+`kubectl get pods`
+
+`kubectl get nodes -o wide`
+
+`ssh 192.22.248.9` ( OF node01 )
+
+`ls /etc/kubernetes/manifests/` (No static nodes)
+
+`ls /var/lib/kubelet/config.yaml` ( staticPodPath: /etc/just-to-mess-with-you )
+
+`cd etc/just-to-mess-with-you`, `ls`, `rm greebox.yaml`, `exit`
+
+`kubectl get pods --watch`
